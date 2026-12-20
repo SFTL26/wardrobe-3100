@@ -162,6 +162,16 @@ ol.board li{margin:0;border:1px solid var(--line);background:var(--surface);disp
 svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)} svg .glass{fill:var(--pcC);stroke:var(--part);stroke-width:1} svg .trim{fill:var(--muted)} svg .wardrobe{fill:var(--pcG);stroke:var(--ink);stroke-width:1.2} svg .doorzone{fill:none;stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3} svg .swing{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 2} svg .swingleaf{stroke:var(--part);stroke-width:2} svg .dimw{stroke:#d6336c;stroke-width:1.2} svg .dim-w{fill:#d6336c;font:600 11px var(--mono)}
 @media (max-width:520px){ body{font-size:15px} h2{font-size:20px} }
 @media print{ .toc-panel{display:none} section{break-inside:auto} figure,.handout,.tw{break-inside:avoid} body{padding-inline:0} }
+.drill-controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+.drill-controls label{display:grid;gap:4px;font-weight:600}
+.drill-controls [hidden],.drill-layout[hidden]{display:none}
+.drill-controls select{max-width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--surface);font:inherit}
+.drill-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.drill-layout figure{margin:14px 0 0;padding:10px}
+.drill-layout svg{min-width:0}
+.drill-layout .tw{margin-bottom:0}
+.drill-empty{margin-block:12px}
+@media(max-width:740px){.drill-layout{grid-template-columns:1fr;gap:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -178,6 +188,7 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
     <a href="#s4"><b>4</b>Маркировка</a>
     <a href="#s3d2"><b>3D</b>Сверление</a>
     <a href="#s5"><b>5</b>Сверление</a>
+    <a class="toc-sub" href="#s5-dimensions">Размеры по деталям</a>
     <a class="toc-sub" href="#s5-1">5.1 Разметка</a>
     <a class="toc-sub" href="#s5-2">5.2 Полкодержатели и штанги</a>
     <a class="toc-sub" href="#s5-3">5.3 Сверление с МК-20</a>
@@ -524,6 +535,47 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
     <figcaption>Внутренние пласти боковин и обе стороны стоек перегородки. Чёрные точки — отверстия под полкодержатели на одной стороне (37 мм от кромок). Полые точки — на обратной стороне (60 мм от кромок). Конфирматы сверлятся при сборке, здесь показано, где их разметить.</figcaption>
   </figure>
 
+  <h3 id="s5-dimensions">Размеры по деталям</h3>
+  <div class="drill-controls">
+    <label>Деталь
+      <select id="drill-part">
+        <optgroup label="Боковины">
+          <option>1Л</option><option>1П</option><option>2Л</option><option>2П</option>
+        </optgroup>
+        <optgroup label="Стойки первого модуля">
+          <option>М1‑П1</option><option>М1‑П2</option><option selected>М1‑П3</option>
+        </optgroup>
+        <optgroup label="Стойки второго модуля">
+          <option>М2‑П1</option><option>М2‑П2</option><option>М2‑П3</option>
+        </optgroup>
+        <optgroup label="Антресоли">
+          <option>А</option><option>П4</option>
+        </optgroup>
+      </select>
+    </label>
+    <label id="drill-face-label">Сторона
+      <select id="drill-face"></select>
+    </label>
+  </div>
+  <div id="drill-detail" class="drill-layout">
+    <figure>
+      <svg id="drill-drawing" viewBox="0 0 420 345" role="img" aria-labelledby="drill-title"></svg>
+      <figcaption>Размеры до центра отверстий, в миллиметрах. Передняя кромка показана слева.</figcaption>
+    </figure>
+    <div>
+      <p id="drill-summary"></p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Зона</th><th>От низа до нижнего</th><th>От верха до верхнего</th><th>В каждом ряду</th></tr></thead>
+          <tbody id="drill-ranges"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p id="drill-empty" class="drill-empty" hidden></p>
+  <p id="drill-marks"></p>
+  <noscript><p>Размеры отверстий перечислены в <a href="#s5-2">таблице 5.2</a>.</p></noscript>
+
   <h3 id="s5-1">5.1 Разметка</h3>
   <ol class="steps">
     <li><b>Боковины:</b> от нижнего торца провести по внутренней пласти линии <span class="d">304</span>/<span class="d">320</span> и <span class="d">2096</span>/<span class="d">2112</span>. На наружной пласти отметить центры конфирматов: высоты <span class="d">312</span>, <span class="d">2104</span>, <span class="d">2692</span>, по 50, 250 и 450 мм от передней кромки.</li>
@@ -745,6 +797,102 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
   window.addEventListener('hashchange',scheduleHighlight);
   window.addEventListener('load',scheduleHighlight);
   scheduleHighlight();
+})();
+</script>
+
+<script>
+(function(){
+  const part=document.getElementById('drill-part');
+  const face=document.getElementById('drill-face');
+  const diagram=document.getElementById('drill-drawing');
+  const detail=document.getElementById('drill-detail');
+  const ranges=document.getElementById('drill-ranges');
+  const summary=document.getElementById('drill-summary');
+  const empty=document.getElementById('drill-empty');
+  const marks=document.getElementById('drill-marks');
+
+  const inside=[['Внутренняя',37]];
+  const both=[['С отступом 37 мм',37],['С отступом 60 мм',60]];
+  const upper=['Верхняя',2309,2501];
+  const lower=['Нижняя',357,1957];
+  const topUpright={length:572,ranges:[['Верхняя стойка',197,389]],faces:both};
+  const configs={
+    '1Л':{length:2700,ranges:[upper],faces:inside,rods:[2000]},
+    '1П':{length:2700,ranges:[upper],faces:inside,rods:[1950,1100]},
+    '2Л':{length:2700,ranges:[lower,upper],faces:inside},
+    '2П':{length:2700,ranges:[lower,upper],faces:inside},
+    'М1‑П1':{length:304},
+    'М1‑П2':{length:1776,marks:'Держатели штанг: центры в 250 мм от передней кромки. От низа стойки со стороны секции 1 — 1680 мм, со стороны секции 2 — 780 и 1630 мм.'},
+    'М1‑П3':topUpright,
+    'М2‑П1':{length:304},
+    'М2‑П2':{length:1776,ranges:[['Средняя стойка',37,1637]],faces:[['К секции 3',37],['К секции 4',60]]},
+    'М2‑П3':topUpright,
+    'А':{length:400,marks:'Крепление боковины антресоли к дну и крыше описано в разделе 7.'},
+    'П4':{length:368,marks:'Крепление перегородки антресоли через дно и крышу описано в разделе 7.'}
+  };
+
+  function line(x1,y1,x2,y2){
+    return '<line class="dim" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+  }
+  function text(x,y,value,anchor='middle'){
+    return '<text class="mod" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+value+'</text>';
+  }
+  function verticalDimension(x,from,to,value,edge){
+    return line(x,from,x,to)+line(x-4,from,x+4,from)+line(x-4,to,x+4,to)
+      +line(x,from,edge,from)+line(x,to,edge,to)
+      +text(x+(edge>x?-7:7),(from+to)/2+4,value,edge>x?'end':'start');
+  }
+  function render(){
+    const config=configs[part.value];
+    const hasHoles=Boolean(config.ranges);
+    detail.hidden=!hasHoles;
+    empty.hidden=hasHoles;
+    empty.textContent=hasHoles?'':part.value+' · '+config.length+' × 500 мм. Отверстия под полкодержатели для этой детали не предусмотрены.';
+    marks.textContent=config.rods
+      ? 'Держатели штанг: центры в 250 мм от передней кромки. От низа детали — '+config.rods.join(' и ')+' мм.'
+      : config.marks||'';
+    marks.hidden=!marks.textContent;
+    if(!hasHoles) return;
+
+    const offset=Number(face.value);
+    const left=104,right=316,top=48,bottom=296;
+    const front=left+offset/500*(right-left);
+    const rear=right-offset/500*(right-left);
+    const y=distance=>bottom-distance/config.length*(bottom-top);
+    const first=config.ranges[0][1];
+    const last=config.ranges[config.ranges.length-1][2];
+    let drawing='<title id="drill-title">'+part.value+' — расположение отверстий</title>'
+      +'<rect class="sheet" x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"/>'
+      +text(left,19,'Перед', 'start')+text(right,19,'Зад', 'end')
+      +text(210,39,'Верхний торец')+text(210,320,'Нижний торец')
+      +text(left-8,top+18,offset,'end')+text(right+8,top+18,offset,'start')
+      +line(left,top+14,front,top+14)+line(right,top+14,rear,top+14)
+      +line(front,top+10,front,top+18)+line(rear,top+10,rear,top+18)
+      +verticalDimension(68,y(first),bottom,first,left)
+      +verticalDimension(352,top,y(last),config.length-last,right);
+
+    for(const [,start,end] of config.ranges){
+      for(let height=start;height<=end;height+=32){
+        const cy=y(height).toFixed(2);
+        const radius=start===height||end===height?3:1.6;
+        for(const cx of [front,rear]) drawing+='<circle class="pin" cx="'+cx+'" cy="'+cy+'" r="'+radius+'"/>';
+      }
+    }
+    diagram.innerHTML=drawing;
+    ranges.innerHTML=config.ranges.map(([name,start,end])=>'<tr><td>'+name+'</td><td>'+start+' мм</td><td>'+(config.length-end)+' мм</td><td>'+((end-start)/32+1)+' отв.</td></tr>').join('');
+    summary.textContent=part.value+' · '+config.length+' × 500 мм. Передний и задний ряды — по '+offset+' мм от своих кромок. Диаметр 5 мм, глубина 9 мм, шаг 32 мм.';
+  }
+
+  function selectPart(){
+    const choices=configs[part.value].faces||[];
+    face.replaceChildren(...choices.map(([name,value])=>new Option(name,value)));
+    document.getElementById('drill-face-label').hidden=choices.length===0;
+    render();
+  }
+
+  part.addEventListener('change',selectPart);
+  face.addEventListener('change',render);
+  selectPart();
 })();
 </script>
 
