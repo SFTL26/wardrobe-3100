@@ -46,10 +46,25 @@ h1{font:700 clamp(28px,5vw,44px)/1.1 var(--display);margin:12px 0 10px;text-wrap
 .facts div{background:var(--surface);padding:12px 14px}
 .facts b{display:block;font:600 20px/1.2 var(--mono);font-variant-numeric:tabular-nums}
 .facts span{font-size:13px;color:var(--muted)}
-nav.toc{display:flex;flex-wrap:wrap;gap:6px;padding-block:18px;border-bottom:1px solid var(--line)}
-nav.toc a{font:500 13px/1 var(--body);color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:7px 10px;border-radius:3px}
-nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
-nav.toc a b{font-family:var(--mono);color:var(--accent);margin-right:4px}
+.toc-toggle{display:none}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:5px}
+nav.toc a{display:block;font:500 13px/1.3 var(--body);color:var(--ink);text-decoration:none;padding:7px 9px;border-radius:3px}
+nav.toc a:hover,nav.toc a[aria-current="location"]{background:var(--accent-soft);color:var(--accent)}
+nav.toc a:focus-visible,.toc-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+nav.toc a b{font-family:var(--mono);color:var(--accent);margin-right:6px}
+nav.toc .toc-sub{padding-left:20px}
+@media screen and (min-width:1180px){
+  body{padding-inline-start:248px}
+  .toc-panel{position:fixed;z-index:5;top:20px;left:20px;width:208px}
+  nav.toc{display:grid;max-height:calc(100dvh - 40px);overflow:auto}
+}
+@media screen and (max-width:1179px){
+  html.toc-enhanced{scroll-padding-top:54px}
+  .toc-enhanced .toc-panel{position:sticky;top:0;z-index:5;padding-block:5px;background:var(--paper)}
+  .toc-enhanced .toc-toggle{display:block;padding:8px 12px;font:600 14px/1.4 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+  .toc-enhanced nav.toc{display:none;position:absolute;inset:100% auto auto 0;width:min(300px,100%);max-height:calc(100dvh - 62px);overflow:auto;box-shadow:0 5px 16px #0002}
+  .toc-enhanced .toc-toggle[aria-expanded="true"] + nav.toc{display:grid}
+}
 section{padding-block:36px 8px;border-bottom:1px solid var(--line)}
 .sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .num{font:700 15px/1 var(--display);color:var(--accent-ink);background:var(--accent);min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;flex:none;transform:translateY(-4px)}
@@ -146,9 +161,34 @@ ol.board li{margin:0;border:1px solid var(--line);background:var(--surface);disp
 @media print{ .v3d{display:none} ol.board{grid-template-columns:1fr 1fr} ol.board li{break-inside:avoid} }
 svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)} svg .glass{fill:var(--pcC);stroke:var(--part);stroke-width:1} svg .trim{fill:var(--muted)} svg .wardrobe{fill:var(--pcG);stroke:var(--ink);stroke-width:1.2} svg .doorzone{fill:none;stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3} svg .swing{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 2} svg .swingleaf{stroke:var(--part);stroke-width:2} svg .dimw{stroke:#d6336c;stroke-width:1.2} svg .dim-w{fill:#d6336c;font:600 11px var(--mono)}
 @media (max-width:520px){ body{font-size:15px} h2{font-size:20px} }
-@media print{ nav.toc{display:none} section{break-inside:auto} figure,.handout,.tw{break-inside:avoid} body{padding-inline:0} }
+@media print{ .toc-panel{display:none} section{break-inside:auto} figure,.handout,.tw{break-inside:avoid} body{padding-inline:0} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+
+<aside class="toc-panel">
+  <button class="toc-toggle" type="button" aria-controls="toc-links" aria-expanded="false">Содержание</button>
+  <nav class="toc" id="toc-links" aria-label="Содержание">
+    <a href="#scheme">Как устроен шкаф</a>
+    <a href="#s3d"><b>3D</b>По шагам</a>
+    <a href="#s0"><b>0</b>Ниша и стены</a>
+    <a href="#s1"><b>1</b>Покупки</a>
+    <a href="#s2"><b>2</b>Распил</a>
+    <a href="#s3d3"><b>3D</b>Детали → шкаф</a>
+    <a href="#s3"><b>3</b>Инструмент</a>
+    <a href="#s4"><b>4</b>Маркировка</a>
+    <a href="#s3d2"><b>3D</b>Сверление</a>
+    <a href="#s5"><b>5</b>Сверление</a>
+    <a class="toc-sub" href="#s5-1">5.1 Разметка</a>
+    <a class="toc-sub" href="#s5-2">5.2 Полкодержатели и штанги</a>
+    <a class="toc-sub" href="#s5-3">5.3 Сверление с МК-20</a>
+    <a href="#s6"><b>6</b>Модули</a>
+    <a href="#s7"><b>7</b>Антресоли</a>
+    <a href="#s8"><b>8</b>Установка</a>
+    <a href="#s9"><b>9</b>К стенам</a>
+    <a href="#s10"><b>10</b>Наполнение</a>
+    <a href="#s11"><b>11</b>Приёмка</a>
+  </nav>
+</aside>
 
 <div class="wrap">
 <header class="top">
@@ -162,10 +202,6 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
     <div><b>2 дня</b><span>работы, поднимать втроём</span></div>
   </div>
 </header>
-
-<nav class="toc" aria-label="Этапы">
-  <a href="#s3d"><b>3D</b>По шагам</a><a href="#s3d2"><b>3D</b>Сверление</a><a href="#s3d3"><b>3D</b>Детали → шкаф</a><a href="#s0"><b>0</b>Ниша и стены</a><a href="#s1"><b>1</b>Покупки</a><a href="#s2"><b>2</b>Распил</a><a href="#s3"><b>3</b>Инструмент</a><a href="#s4"><b>4</b>Маркировка</a><a href="#s5"><b>5</b>Сверление</a><a href="#s6"><b>6</b>Модули</a><a href="#s7"><b>7</b>Антресоли</a><a href="#s8"><b>8</b>Установка</a><a href="#s9"><b>9</b>К стенам</a><a href="#s10"><b>10</b>Наполнение</a><a href="#s11"><b>11</b>Приёмка</a>
-</nav>
 
 <section id="scheme">
   <div class="sh"><h2>Как устроен шкаф</h2></div>
@@ -488,7 +524,7 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
     <figcaption>Внутренние пласти боковин и обе стороны стоек перегородки. Чёрные точки — отверстия под полкодержатели на одной стороне (37 мм от кромок). Полые точки — на обратной стороне (60 мм от кромок). Конфирматы сверлятся при сборке, здесь показано, где их разметить.</figcaption>
   </figure>
 
-  <h3>5.1 Разметка</h3>
+  <h3 id="s5-1">5.1 Разметка</h3>
   <ol class="steps">
     <li><b>Боковины:</b> от нижнего торца провести по внутренней пласти линии <span class="d">304</span>/<span class="d">320</span> и <span class="d">2096</span>/<span class="d">2112</span>. На наружной пласти отметить центры конфирматов: высоты <span class="d">312</span>, <span class="d">2104</span>, <span class="d">2692</span>, по 50, 250 и 450 мм от передней кромки.</li>
     <li><b>Горизонтали модулей:</b> ось перегородки на <span class="d">759</span> мм от каждого торца. Толщина стойки ложится на отметки 751–767. На оси отметить 3 точки конфирматов (50, 250, 450 от переда): на верхней пласти полки 2112, на нижней пласти полки 320, на верхней пласти крышки.</li>
@@ -496,7 +532,7 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
     <li><b>Царги:</b> на задней пласти отметить точки конфирматов. В 8 мм от каждого торца (в торцы боковин) на высоте 30 и 70 от нижней кромки царги. На 775 мм (в стойку) тоже на 30 и 70. Ещё в 300 мм от каждого торца, в 8 мм от верхней кромки царги (в кромку полки или крышки).</li>
   </ol>
 
-  <h3>5.2 Отверстия под полкодержатели и штанги</h3>
+  <h3 id="s5-2">5.2 Отверстия под полкодержатели и штанги</h3>
   <div class="tw"><table>
     <thead><tr><th>Деталь</th><th>Сторона</th><th>Отверстия Ø5 × 9, шаг 32</th><th>Отступ рядов</th></tr></thead>
     <tbody>
@@ -508,7 +544,7 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
     </tbody>
   </table></div>
   <div class="note"><strong>Глубина 9 мм.</strong> Флажок на сверле ставится на толщину кондуктора у втулки + 9 мм от кончика. На стойках, где отверстия с двух сторон, одна сторона сверлится на 37 мм от кромок, другая на 60 мм. Тогда отверстия не встречаются в толще 16 мм.</div>
-  <h3>5.3 Сверлить кондуктором МК-20</h3>
+  <h3 id="s5-3">5.3 Сверлить кондуктором МК-20</h3>
   <p>У кондуктора голова-упор, носик и 17 втулок Ø5 с шагом 32. Первая втулка стоит в <b>37 мм</b> от упора. Все высоты в инструкции подобраны под эту сетку, поэтому каждая деталь сверлится одинаково: <b>головой в нижний торец</b>.</p>
   <ol class="steps">
     <li>Деталь положить внутренней пластью вверх. У нижнего торца провести короткую риску в 37 мм от передней кромки (или в 60 мм для второй стороны стойки).</li>
@@ -648,6 +684,69 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
 </footer>
 </div>
 
+
+<script>
+(function(){
+  const panel=document.querySelector('.toc-panel');
+  const toggle=panel.querySelector('.toc-toggle');
+  const nav=document.getElementById('toc-links');
+  const compact=window.matchMedia('(max-width:1179px)');
+  const entries=Array.from(nav.querySelectorAll('a'),link=>({
+    link,
+    target:document.getElementById(link.hash.slice(1))
+  }));
+  let current=null;
+  let frame=0;
+
+  function setExpanded(expanded){
+    toggle.setAttribute('aria-expanded',String(expanded));
+  }
+
+  function highlight(){
+    frame=0;
+    const line=compact.matches?panel.getBoundingClientRect().bottom+24:36;
+    let next=null;
+    for(const entry of entries){
+      if(entry.target.getBoundingClientRect().top>line) break;
+      next=entry.link;
+    }
+    if(next===current) return;
+    if(current) current.removeAttribute('aria-current');
+    if(next) next.setAttribute('aria-current','location');
+    current=next;
+  }
+
+  function scheduleHighlight(){
+    if(!frame) frame=requestAnimationFrame(highlight);
+  }
+
+  document.documentElement.classList.add('toc-enhanced');
+  toggle.addEventListener('click',()=>setExpanded(toggle.getAttribute('aria-expanded')!=='true'));
+  nav.addEventListener('click',event=>{
+    if(!compact.matches||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+    const entry=entries.find(({link})=>link===event.target.closest('a'));
+    if(!entry) return;
+    setExpanded(false);
+    entry.target.setAttribute('tabindex','-1');
+    entry.target.focus({preventScroll:true});
+  });
+  document.addEventListener('click',event=>{
+    if(!panel.contains(event.target)) setExpanded(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&compact.matches&&toggle.getAttribute('aria-expanded')==='true'){
+      setExpanded(false);
+      toggle.focus();
+    }
+  });
+  compact.addEventListener('change',()=>setExpanded(false));
+  window.addEventListener('scroll',scheduleHighlight,{passive:true});
+  window.addEventListener('resize',scheduleHighlight);
+  window.addEventListener('hashchange',scheduleHighlight);
+  window.addEventListener('load',scheduleHighlight);
+  scheduleHighlight();
+})();
+</script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>(function(){
