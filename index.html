@@ -183,6 +183,11 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
   #drill-progress-marks { display: none; pointer-events: none; }
   #s5:has(#assembly-progress[open]) #drill-progress-marks { display: inline; }
   #drill-progress-marks rect { fill: #15803d; fill-opacity: .18; stroke: #15803d; stroke-width: 2; }
+.panel-preview{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px}
+.panel-preview>div{flex:1 1 220px}
+#panel-size{font-weight:600;margin:5px 0}
+#panel-view{min-width:0;width:100%;max-width:440px;flex:1 1 340px;height:auto}
+#panel-view text{font-size:14px}
 </style>
 
 <aside class="toc-panel">
@@ -575,10 +580,14 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
       <select id="drill-face"></select>
     </label>
   </div>
+  <div class="panel-preview" aria-live="polite">
+    <div><strong id="panel-name"></strong><div id="panel-size"></div><div id="panel-cut"></div></div>
+    <svg id="panel-view" viewBox="0 0 420 212" role="img"></svg>
+  </div>
   <div id="drill-detail" class="drill-layout">
     <figure>
       <svg id="drill-drawing" viewBox="0 0 420 345" role="img" aria-labelledby="drill-title"></svg>
-      <figcaption>Размеры до центра отверстий, в миллиметрах. Передняя кромка показана слева.</figcaption>
+      <figcaption>Схема сверления вне масштаба. Размеры до центра отверстий, в миллиметрах. Передняя кромка показана слева.</figcaption>
     </figure>
     <div>
       <p id="drill-summary"></p>
@@ -862,8 +871,51 @@ svg .room{fill:var(--surface);stroke:var(--line)} svg .wallfill{fill:var(--part)
       +line(x,from,edge,from)+line(x,to,edge,to)
       +text(x+(edge>x?-7:7),(from+to)/2+4,value,edge>x?'end':'start');
   }
+  function previewPart(code, config) {
+    const side = /^[12][ЛП]$/.test(code);
+    const cut = side ? 'Б' : code.split('‑').pop();
+    const names = {П1:'Нижняя стойка',П2:'Средняя стойка',П3:'Верхняя стойка',А:'Боковина антресоли',П4:'Перегородка антресоли'};
+    const name = side ? (code.endsWith('Л')?'Левая':'Правая')+' боковина М'+code[0] : names[cut];
+    const count = cut==='А'?4:cut==='П4'?2:1;
+    const purpose = code==='М1‑П2'?' · штанги':code==='М2‑П2'?' · регулируемые полки':'';
+    document.getElementById('panel-name').textContent=code+' · '+name+purpose;
+    document.getElementById('panel-size').textContent=config.length+' × 500 × 16 мм · '+count+' шт.';
+    document.getElementById('panel-cut').textContent='Распил — '+cut+(code.includes('‑')?' · карта 5 · по одной на М1 и М2':'');
+    const scale=Math.min(128/500,155/config.length);
+    const w=500*scale,h=config.length*scale,x=101-w/2,y=103-h/2;
+    const shape=(x,y,w,h,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"/>';
+    const teal='#08776f';
+    let svg='<title>'+code+' · '+name+' · '+config.length+' × 500 × 16 мм</title>';
+    svg+=shape(x,y,w,h,'#dcf2ef').replace('<rect','<rect stroke="'+teal+'"');
+    svg+=text(101,y-6,'500')+'<g transform="translate('+(x-7)+' 103) rotate(-90)">'+text(0,0,config.length)+'</g>';
+    svg+=text(101,202,'Деталь, мм')+text(303,202,'Вид спереди');
+    const selected=[];
+    function board(id,x,y,width,height){
+      const active=id===code;
+      const rect=shape(213+x*180/3100,6+y*180/3100,width*180/3100,height*180/3100,active?teal:'#82939b');
+      if(active) selected.push(rect.replace('<rect','<rect stroke="'+teal+'" stroke-width="3"'));
+      else svg+=rect;
+    }
+    for(let i=0;i<2;i++){
+      const origin=i*1550, prefix='М'+(i+1)+'‑';
+      for(const dx of [0,1534]){
+        board('А',origin+dx,0,16,400);
+        board((i+1)+(dx?'П':'Л'),origin+dx,400,16,2700);
+      }
+      for(const level of [0,384,400,988,2780]) board('',origin,level,1550,16);
+      board('П4',origin+767,16,16,368);
+      board(prefix+'П3',origin+767,416,16,572);
+      board(prefix+'П2',origin+767,1004,16,1776);
+      board(prefix+'П1',origin+767,2796,16,304);
+      svg+=text(258+i*90,49,'М'+(i+1));
+      for(const dx of [23,67]) svg+=text(213+i*90+dx,118,2*i+(dx===23?1:2));
+    }
+    document.getElementById('panel-view').innerHTML=svg+selected.join('');
+  }
+
   function render(){
     const config=configs[part.value];
+    previewPart(part.value,config);
     const hasHoles=Boolean(config.ranges);
     detail.hidden=!hasHoles;
     empty.hidden=hasHoles;
